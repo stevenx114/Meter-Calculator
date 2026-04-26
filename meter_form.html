@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Printable Calculation Form</title>
+  <style>
+    :root {
+      --border: #d8dee8;
+      --border-dark: #9aa6b2;
+      --text: #1f2937;
+      --muted: #64748b;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      padding: 32px;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      padding: 28px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+
+    .print-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+    }
+
+    .field-block {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    input[readonly] {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .address-input {
+      font-weight: 700;
+    }
+
+    .calculation-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .calculation-table th,
+    .calculation-table td {
+      border: 1px solid var(--border);
+      padding: 14px;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    .calculation-table th {
+      background: #f1f5f9;
+      text-align: left;
+      color: #334155;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* widen rate and result columns */
+    .calculation-table th:nth-child(8),
+    .calculation-table td:nth-child(8) {
+      width: 160px;
+    }
+
+    .calculation-table th:nth-child(10),
+    .calculation-table td:nth-child(10) {
+      width: 180px;
+    }
+
+    .row-label {
+      width: 140px;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    .operator {
+      width: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .result-cell input {
+      font-weight: 800;
+    }
+
+    .total-box {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 16px;
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 2px solid var(--border);
+    }
+
+    .total-label {
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .total-value {
+      width: 220px;
+      height: 52px;
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 22px;
+      text-align: right;
+      font-weight: 900;
+    }
+
+    .hint {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 16px;
+      }
+
+      .page {
+        padding: 20px;
+      }
+
+      .header {
+        flex-direction: column;
+      }
+
+      .calculation-table,
+      .calculation-table thead,
+      .calculation-table tbody,
+      .calculation-table th,
+      .calculation-table td,
+      .calculation-table tr {
+        display: block;
+        width: 100%;
+      }
+
+      .calculation-table thead {
+        display: none;
+      }
+
+      .calculation-table tr {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 16px;
+        overflow: hidden;
+      }
+
+      .calculation-table td {
+        border: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .calculation-table td:last-child {
+        border-bottom: 0;
+      }
+
+      .operator {
+        text-align: left;
+        width: 100%;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 6mm;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .page {
+        max-width: none;
+        border: 0;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 6px;
+      }
+
+      .header {
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+
+      .actions,
+      .hint,
+      .print-note {
+        display: none;
+      }
+
+      input {
+        height: 26px;
+        font-size: 10px;
+        padding: 2px 4px;
+      }
+
+      .calculation-table th,
+      .calculation-table td {
+        padding: 5px;
+        font-size: 10px;
+      }
+
+      .total-box {
+        margin-top: 8px;
+        padding-top: 6px;
+      }
+
+      .total-value {
+        height: 32px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="header">
+      <div>
+        <h1>Meter Calculator</h1>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" onclick="clearForm()">Clear</button>
+        <button type="button" onclick="window.print()">Print</button>
+      </div>
+    </section>
+
+    <section class="field-block">
+      <label for="address">Address</label>
+      <input id="address" class="address-input" type="text" placeholder="Enter address" />
+    </section>
+
+    <table class="calculation-table" aria-label="Calculation form">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>From / First Value</th>
+          <th></th>
+          <th>To / Second Value</th>
+          <th></th>
+          <th>Calculated Value</th>
+          <th></th>
+          <th>Rate</th>
+          <th></th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="row-label">Date from</td>
+          <td><input id="dateFrom" type="date" /></td>
+          <td class="operator">to</td>
+          <td><input id="dateTo" type="date" /></td>
+          <td class="operator">=</td>
+          <td><input id="days" type="number" readonly value="0" /></td>
+          <td class="operator">×</td>
+          <td><input id="dateRate" type="number" step="0.01" min="0" placeholder="Rate" /></td>
+          <td class="operator">=</td>
+          <td class="result-cell"><input id="dateResult" type="text" readonly value="$0.00" /></td>
+        </tr>
+
+        <tr>
+          <td class="row-label">Meters</td>
+          <td><input id="meterFirst" type="number" step="0.01" placeholder="$ value" /></td>
+          <td class="operator">−</td>
+          <td><input id="meterSecond" type="number" step="0.01" placeholder="$ value" /></td>
+          <td class="operator">=</td>
+          <td><input id="difference" type="number" readonly value="0" /></td>
+          <td class="operator">×</td>
+          <td><input id="meterRate" type="number" step="0.01" min="0" placeholder="Rate" /></td>
+          <td class="operator">=</td>
+          <td class="result-cell"><input id="meterResult" type="text" readonly value="$0.00" /></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <section class="total-box">
+      <div class="total-label">Total</div>
+      <input id="total" class="total-value" type="text" readonly value="$0.00" />
+    </section>
+  </main>
+
+  <script>
+    const fields = [
+      'dateFrom',
+      'dateTo',
+      'dateRate',
+      'meterFirst',
+      'meterSecond',
+      'meterRate'
+    ];
+
+    function numberValue(id) {
+      const value = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function money(value) {
+      return new Intl.NumberFormat('en-AU', {
+        style: 'currency',
+        currency: 'AUD'
+      }).format(value);
+    }
+
+    function calculateDays() {
+      const from = document.getElementById('dateFrom').value;
+      const to = document.getElementById('dateTo').value;
+
+      if (!from || !to) return 0;
+
+      const fromDate = new Date(from + 'T00:00:00');
+      const toDate = new Date(to + 'T00:00:00');
+      const oneDay = 1000 * 60 * 60 * 24;
+      const days = Math.round((toDate - fromDate) / oneDay);
+
+      return Math.max(days, 0);
+    }
+
+    function calculate() {
+      const days = calculateDays();
+      const dateRate = numberValue('dateRate');
+      const dateResult = days * dateRate;
+
+      const difference = numberValue('meterFirst') - numberValue('meterSecond');
+      const meterRate = numberValue('meterRate');
+      const meterResult = difference * meterRate;
+
+      document.getElementById('days').value = days;
+      document.getElementById('difference').value = difference.toFixed(2);
+      document.getElementById('dateResult').value = money(dateResult);
+      document.getElementById('meterResult').value = money(meterResult);
+      document.getElementById('total').value = money(dateResult + meterResult);
+    }
+
+    function clearForm() {
+      document.querySelectorAll('input').forEach((input) => {
+        if (!input.readOnly) input.value = '';
+      });
+      calculate();
+    }
+
+    fields.forEach((id) => {
+      document.getElementById(id).addEventListener('input', calculate);
+      document.getElementById(id).addEventListener('change', calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>

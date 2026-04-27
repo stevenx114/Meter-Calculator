@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Printable Calculation Form</title>
+
   <style>
     :root {
       --border: #d8dee8;
@@ -14,6 +15,8 @@
       --card: #ffffff;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
     }
 
     * {
@@ -54,15 +57,10 @@
       letter-spacing: -0.02em;
     }
 
-    .print-note {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
     .actions {
       display: flex;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     button {
@@ -80,6 +78,12 @@
       background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid #bfdbfe;
+    }
+
+    button.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
     }
 
     .field-block {
@@ -143,7 +147,6 @@
       letter-spacing: 0.05em;
     }
 
-    /* widen rate and result columns */
     .calculation-table th:nth-child(8),
     .calculation-table td:nth-child(8) {
       width: 160px;
@@ -199,11 +202,43 @@
       font-weight: 900;
     }
 
-    .hint {
-      margin-top: 18px;
+    .saved-page {
+      display: none;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .saved-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .saved-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .saved-meta {
       color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .empty-message {
+      color: var(--muted);
+      font-size: 15px;
+      padding: 20px;
+      background: #f8fafc;
+      border: 1px dashed var(--border-dark);
+      border-radius: 12px;
     }
 
     @media (max-width: 760px) {
@@ -217,6 +252,11 @@
 
       .header {
         flex-direction: column;
+      }
+
+      .saved-card {
+        flex-direction: column;
+        align-items: flex-start;
       }
 
       .calculation-table,
@@ -256,11 +296,6 @@
     }
 
     @media print {
-      @page {
-        size: A4;
-        margin: 6mm;
-      }
-
       body {
         background: #ffffff;
         padding: 0;
@@ -268,120 +303,122 @@
 
       .page {
         max-width: none;
-        border: 0;
+        width: 100%;
+        border: 1px solid var(--border);
         box-shadow: none;
-        border-radius: 0;
-        padding: 6px;
-      }
-
-      .header {
-        margin-bottom: 10px;
-        padding-bottom: 8px;
-      }
-
-      h1 {
-        font-size: 18px;
+        border-radius: 16px;
+        padding: 20px;
       }
 
       .actions,
-      .hint,
-      .print-note {
-        display: none;
+      .saved-page {
+        display: none !important;
       }
 
-      input {
-        height: 26px;
-        font-size: 10px;
-        padding: 2px 4px;
+      .form-page {
+        display: block !important;
       }
 
-      .calculation-table th,
-      .calculation-table td {
-        padding: 5px;
-        font-size: 10px;
-      }
-
-      .total-box {
-        margin-top: 8px;
-        padding-top: 6px;
-      }
-
-      .total-value {
-        height: 32px;
-        font-size: 14px;
+      .header {
+        margin-bottom: 20px;
+        padding-bottom: 16px;
       }
     }
   </style>
 </head>
+
 <body>
   <main class="page">
-    <section class="header">
-      <div>
-        <h1>Meter Calculator</h1>
-      </div>
-      <div class="actions">
-        <button type="button" class="secondary" onclick="clearForm()">Clear</button>
-        <button type="button" onclick="window.print()">Print</button>
-      </div>
+    <section id="formPage" class="form-page">
+      <section class="header">
+        <div>
+          <h1>Meter Calculator</h1>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="secondary" onclick="showSavedPage()">Load Saved</button>
+          <button type="button" class="secondary" onclick="saveState()">Save</button>
+          <button type="button" class="secondary" onclick="clearForm()">Clear</button>
+          <button type="button" onclick="window.print()">Print</button>
+        </div>
+      </section>
+
+      <section class="field-block">
+        <label for="address">Address</label>
+        <input id="address" class="address-input" type="text" placeholder="Enter address" />
+      </section>
+
+      <table class="calculation-table" aria-label="Calculation form">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>From</th>
+            <th></th>
+            <th>To</th>
+            <th></th>
+            <th>Calculated Value</th>
+            <th></th>
+            <th>Rate</th>
+            <th></th>
+            <th>Result</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td class="row-label">Date from</td>
+            <td><input id="dateFrom" type="date" /></td>
+            <td class="operator">to</td>
+            <td><input id="dateTo" type="date" /></td>
+            <td class="operator">=</td>
+            <td><input id="days" type="number" readonly value="0" /></td>
+            <td class="operator">×</td>
+            <td><input id="dateRate" type="number" step="0.01" min="0" placeholder="Rate" /></td>
+            <td class="operator">=</td>
+            <td class="result-cell"><input id="dateResult" type="text" readonly value="$0.00" /></td>
+          </tr>
+
+          <tr>
+            <td class="row-label">Meters</td>
+            <td><input id="meterFirst" type="number" step="0.01" placeholder="Value" /></td>
+            <td class="operator">−</td>
+            <td><input id="meterSecond" type="number" step="0.01" placeholder="Value" /></td>
+            <td class="operator">=</td>
+            <td><input id="difference" type="number" readonly value="0" /></td>
+            <td class="operator">×</td>
+            <td><input id="meterRate" type="number" step="0.01" min="0" placeholder="Rate" /></td>
+            <td class="operator">=</td>
+            <td class="result-cell"><input id="meterResult" type="text" readonly value="$0.00" /></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <section class="total-box">
+        <div class="total-label">Total</div>
+        <input id="total" class="total-value" type="text" readonly value="$0.00" />
+      </section>
     </section>
 
-    <section class="field-block">
-      <label for="address">Address</label>
-      <input id="address" class="address-input" type="text" placeholder="Enter address" />
-    </section>
+    <section id="savedPage" class="saved-page">
+      <section class="header">
+        <div>
+          <h1>Saved States</h1>
+        </div>
 
-    <table class="calculation-table" aria-label="Calculation form">
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>From / First Value</th>
-          <th></th>
-          <th>To / Second Value</th>
-          <th></th>
-          <th>Calculated Value</th>
-          <th></th>
-          <th>Rate</th>
-          <th></th>
-          <th>Result</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="row-label">Date from</td>
-          <td><input id="dateFrom" type="date" /></td>
-          <td class="operator">to</td>
-          <td><input id="dateTo" type="date" /></td>
-          <td class="operator">=</td>
-          <td><input id="days" type="number" readonly value="0" /></td>
-          <td class="operator">×</td>
-          <td><input id="dateRate" type="number" step="0.01" min="0" placeholder="Rate" /></td>
-          <td class="operator">=</td>
-          <td class="result-cell"><input id="dateResult" type="text" readonly value="$0.00" /></td>
-        </tr>
+        <div class="actions">
+          <button type="button" class="secondary" onclick="showFormPage()">Back</button>
+        </div>
+      </section>
 
-        <tr>
-          <td class="row-label">Meters</td>
-          <td><input id="meterFirst" type="number" step="0.01" placeholder="$ value" /></td>
-          <td class="operator">−</td>
-          <td><input id="meterSecond" type="number" step="0.01" placeholder="$ value" /></td>
-          <td class="operator">=</td>
-          <td><input id="difference" type="number" readonly value="0" /></td>
-          <td class="operator">×</td>
-          <td><input id="meterRate" type="number" step="0.01" min="0" placeholder="Rate" /></td>
-          <td class="operator">=</td>
-          <td class="result-cell"><input id="meterResult" type="text" readonly value="$0.00" /></td>
-        </tr>
-      </tbody>
-    </table>
-
-    <section class="total-box">
-      <div class="total-label">Total</div>
-      <input id="total" class="total-value" type="text" readonly value="$0.00" />
+      <div id="savedList" class="saved-list"></div>
     </section>
   </main>
 
   <script>
+    const STORAGE_KEY = 'meterCalculatorSavedStates';
+
     const fields = [
+      'address',
       'dateFrom',
       'dateTo',
       'dateRate',
@@ -434,9 +471,185 @@
 
     function clearForm() {
       document.querySelectorAll('input').forEach((input) => {
-        if (!input.readOnly) input.value = '';
+        if (!input.readOnly) {
+          input.value = '';
+        }
       });
+
       calculate();
+    }
+
+    function getFormData() {
+      return {
+        address: document.getElementById('address').value,
+        dateFrom: document.getElementById('dateFrom').value,
+        dateTo: document.getElementById('dateTo').value,
+        dateRate: document.getElementById('dateRate').value,
+        meterFirst: document.getElementById('meterFirst').value,
+        meterSecond: document.getElementById('meterSecond').value,
+        meterRate: document.getElementById('meterRate').value
+      };
+    }
+
+    function setFormData(data) {
+      Object.keys(data).forEach((id) => {
+        const field = document.getElementById(id);
+
+        if (field) {
+          field.value = data[id];
+        }
+      });
+
+      calculate();
+    }
+
+    function getSavedStates() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!saved) {
+        return [];
+      }
+
+      try {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveSavedStates(states) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(states));
+    }
+
+    function createSavedName(address, createdAt) {
+      const cleanAddress = address.trim() || 'Untitled Address';
+      return cleanAddress + ' — ' + createdAt;
+    }
+
+    function saveState() {
+      const data = getFormData();
+      const createdAt = new Date().toLocaleString('en-AU');
+      const name = createSavedName(data.address, createdAt);
+
+      const states = getSavedStates();
+
+      states.push({
+        id: Date.now().toString(),
+        name: name,
+        createdAt: createdAt,
+        data: data
+      });
+
+      saveSavedStates(states);
+
+      alert('Saved successfully as: ' + name);
+    }
+
+    function showSavedPage() {
+      document.getElementById('formPage').style.display = 'none';
+      document.getElementById('savedPage').style.display = 'block';
+      renderSavedStates();
+    }
+
+    function showFormPage() {
+      document.getElementById('savedPage').style.display = 'none';
+      document.getElementById('formPage').style.display = 'block';
+    }
+
+    function renderSavedStates() {
+      const savedList = document.getElementById('savedList');
+      const states = getSavedStates();
+
+      savedList.innerHTML = '';
+
+      if (states.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-message';
+        empty.textContent = 'No saved states yet.';
+        savedList.appendChild(empty);
+        return;
+      }
+
+      states
+        .slice()
+        .reverse()
+        .forEach((state) => {
+          const card = document.createElement('div');
+          card.className = 'saved-card';
+
+          const info = document.createElement('div');
+
+          const title = document.createElement('div');
+          title.className = 'saved-title';
+          title.textContent = state.name;
+
+          const meta = document.createElement('div');
+          meta.className = 'saved-meta';
+          meta.textContent = 'Created: ' + state.createdAt;
+
+          info.appendChild(title);
+          info.appendChild(meta);
+
+          const buttons = document.createElement('div');
+          buttons.className = 'actions';
+
+          const loadButton = document.createElement('button');
+          loadButton.type = 'button';
+          loadButton.textContent = 'Load';
+          loadButton.onclick = function () {
+            loadState(state.id);
+          };
+
+          const deleteButton = document.createElement('button');
+          deleteButton.type = 'button';
+          deleteButton.className = 'danger';
+          deleteButton.textContent = 'Delete';
+          deleteButton.onclick = function () {
+            deleteState(state.id);
+          };
+
+          buttons.appendChild(loadButton);
+          buttons.appendChild(deleteButton);
+
+          card.appendChild(info);
+          card.appendChild(buttons);
+
+          savedList.appendChild(card);
+        });
+    }
+
+    function loadState(id) {
+      const states = getSavedStates();
+      const state = states.find((item) => item.id === id);
+
+      if (!state) {
+        alert('Saved state not found.');
+        return;
+      }
+
+      setFormData(state.data);
+      showFormPage();
+    }
+
+    function deleteState(id) {
+      const states = getSavedStates();
+      const state = states.find((item) => item.id === id);
+
+      if (!state) {
+        alert('Saved state not found.');
+        return;
+      }
+
+      const confirmed = confirm('Delete "' + state.name + '"?');
+
+      if (!confirmed) {
+        return;
+      }
+
+      const updatedStates = states.filter((item) => item.id !== id);
+      saveSavedStates(updatedStates);
+      renderSavedStates();
     }
 
     fields.forEach((id) => {

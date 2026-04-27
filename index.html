@@ -21,6 +21,8 @@
 
     * {
       box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     body {
@@ -295,19 +297,38 @@
       }
     }
 
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
     @media print {
+      html,
       body {
-        background: #ffffff;
-        padding: 0;
+        width: 100%;
+        min-width: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #f6f8fb !important;
+        color: #1f2937 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        zoom: 0.82;
       }
 
       .page {
-        max-width: none;
-        width: 100%;
-        border: 1px solid var(--border);
-        box-shadow: none;
-        border-radius: 16px;
-        padding: 20px;
+        max-width: 1200px !important;
+        width: 1200px !important;
+        margin: 0 auto !important;
+        background: #ffffff !important;
+        border: 1px solid #d8dee8 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
+        padding: 28px !important;
+        overflow: visible !important;
       }
 
       .actions,
@@ -320,8 +341,184 @@
       }
 
       .header {
-        margin-bottom: 20px;
-        padding-bottom: 16px;
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 24px !important;
+        align-items: flex-start !important;
+        border-bottom: 2px solid #d8dee8 !important;
+        padding-bottom: 20px !important;
+        margin-bottom: 28px !important;
+      }
+
+      h1 {
+        margin: 0 !important;
+        font-size: 26px !important;
+        letter-spacing: -0.02em !important;
+        color: #1f2937 !important;
+      }
+
+      .field-block {
+        margin-bottom: 24px !important;
+      }
+
+      label {
+        display: block !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: #64748b !important;
+        margin-bottom: 8px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.06em !important;
+      }
+
+      input {
+        width: 100% !important;
+        height: 46px !important;
+        border: 1px solid #9aa6b2 !important;
+        border-radius: 8px !important;
+        padding: 10px 12px !important;
+        font-size: 16px !important;
+        line-height: normal !important;
+        color: #1f2937 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+      }
+
+      input[readonly] {
+        background: #f8fafc !important;
+        color: #334155 !important;
+        font-weight: 700 !important;
+      }
+
+      .address-input {
+        font-weight: 700 !important;
+      }
+
+      .calculation-table {
+        display: table !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+        margin-top: 10px !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+      }
+
+      .calculation-table thead {
+        display: table-header-group !important;
+      }
+
+      .calculation-table tbody {
+        display: table-row-group !important;
+      }
+
+      .calculation-table tr {
+        display: table-row !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .calculation-table th,
+      .calculation-table td {
+        display: table-cell !important;
+        border: 1px solid #d8dee8 !important;
+        padding: 14px !important;
+        vertical-align: middle !important;
+        font-size: 14px !important;
+        background-clip: padding-box !important;
+      }
+
+      .calculation-table th {
+        background: #f1f5f9 !important;
+        text-align: left !important;
+        color: #334155 !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+      }
+
+      .calculation-table th:nth-child(1),
+      .calculation-table td:nth-child(1) {
+        width: 140px !important;
+      }
+
+      .calculation-table th:nth-child(2),
+      .calculation-table td:nth-child(2),
+      .calculation-table th:nth-child(4),
+      .calculation-table td:nth-child(4),
+      .calculation-table th:nth-child(6),
+      .calculation-table td:nth-child(6) {
+        width: 145px !important;
+      }
+
+      .calculation-table th:nth-child(8),
+      .calculation-table td:nth-child(8) {
+        width: 160px !important;
+      }
+
+      .calculation-table th:nth-child(10),
+      .calculation-table td:nth-child(10) {
+        width: 180px !important;
+      }
+
+      .calculation-table th:nth-child(3),
+      .calculation-table td:nth-child(3),
+      .calculation-table th:nth-child(5),
+      .calculation-table td:nth-child(5),
+      .calculation-table th:nth-child(7),
+      .calculation-table td:nth-child(7),
+      .calculation-table th:nth-child(9),
+      .calculation-table td:nth-child(9) {
+        width: 40px !important;
+      }
+
+      .row-label {
+        width: 140px !important;
+        font-weight: 700 !important;
+        background: #f8fafc !important;
+      }
+
+      .operator {
+        width: 40px !important;
+        text-align: center !important;
+        color: #64748b !important;
+        font-weight: 700 !important;
+      }
+
+      .result-cell input {
+        font-weight: 800 !important;
+      }
+
+      .total-box {
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 16px !important;
+        margin-top: 26px !important;
+        padding-top: 22px !important;
+        border-top: 2px solid #d8dee8 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .total-label {
+        font-size: 18px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.06em !important;
+      }
+
+      .total-value {
+        width: 220px !important;
+        height: 52px !important;
+        border: 2px solid #2563eb !important;
+        background: #eff6ff !important;
+        color: #2563eb !important;
+        font-size: 22px !important;
+        text-align: right !important;
+        font-weight: 900 !important;
       }
     }
   </style>
